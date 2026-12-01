@@ -1,0 +1,91 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Primer: TypeScript and Phaser",
+  "description": "First contact with TypeScript and Phaser for a C# developer, told through the day 0 solution. Read it once before your first TypeScript day.",
+  "steps": [
+    {
+      "title": "TypeScript and Phaser for a C# developer",
+      "description": "### TypeScript and Phaser for a C# developer\nTypeScript is JavaScript plus a type system that exists only at compile time. The types are erased before the code runs, which is the biggest difference from C#.\n\nA day in this stack has three files: `solve.ts` with plain functions, `solve.test.ts` with the tests and `scene.ts` with the Phaser visualization. The same `solve.ts` runs in the terminal, in Vitest and in the browser.\n\nDay 0, a toy puzzle that tests this setup, is the example for this primer. Run the console version first:\n\n>> ./aoc.ps1 run 0 --stack ts"
+    },
+    {
+      "title": "The toolchain",
+      "file": "web/package.json",
+      "description": "### The toolchain\n`package.json` names the scripts you run with `npm run`. Each tool has one job:\n\n* `npm run dev` starts Vite, the dev server for the browser version. It reloads the page when you save.\n* `npm test` runs Vitest, the test runner.\n* `npm run typecheck` runs `tsc`, the TypeScript compiler, only to report type errors.\n* `npm run aoc -- N` runs day N in the terminal through `tsx`.\n\nVite, Vitest and `tsx` remove the types without checking them. Only `npm run typecheck` reports type errors, so run it before you trust a green test run.",
+      "pattern": "scripts"
+    },
+    {
+      "title": "Strict mode",
+      "file": "web/tsconfig.json",
+      "description": "### Strict mode\n`strict` turns on the checks that make TypeScript worth using. For example, `null` and `undefined` are separate types, and an implicit `any` is an error. This repo also turns on `noUncheckedIndexedAccess`.\n\nWith that flag, `values[index - 1]` has the type `number | undefined`. JavaScript does not throw for an out-of-range read, as C# does. It returns `undefined`, and the compiler now makes you handle that case before you use the value as a number.\n\nExpect checks like `previous !== undefined` in array code.",
+      "pattern": "noUncheckedIndexedAccess"
+    },
+    {
+      "title": "Modules, exports and numbers",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Modules, exports and numbers\nEvery file is a module. Only names marked `export` are visible to other files, so `export function` is close to `public static`. Other files import by path: `import { part1 } from \"./solve\"`.\n\nTypes follow names, as in Go and Rust: `input: string` and the return type `number[]`, an array like `List<double>`.\n\n`number` is the only numeric type. It is a 64-bit float that stores whole numbers exactly up to 2^53 - 1. Beyond that, answers go wrong silently, so switch to `bigint` and write literals with an `n` suffix, such as `123n`.",
+      "pattern": "export function readings\\(input: string\\): number\\[\\] \\{"
+    },
+    {
+      "title": "Parsing never throws",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Parsing never throws\n`trim()` removes the trailing newline. Without it, `split(\"\\n\")` ends with an empty string, `Number(\"\")` is `0`, and a phantom reading slips into the sums with no error.\n\n`map(Number)` is C#'s `Select` with the `Number` function as the converter. Bad text does not throw: `Number(\"x\")` is `NaN`, and `NaN` spreads through every sum it touches. If a total prints `NaN`, look for a failed parse.\n\nAvoid `map(parseInt)`. `map` passes the index as a second argument, and `parseInt` reads it as the radix.",
+      "pattern": "input\\.trim\\(\\)\\.split\\("
+    },
+    {
+      "title": "reduce and arrow functions",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### reduce and arrow functions\n`reduce` is `Aggregate`. The callback receives the running total and the next item, and the second argument, `0`, is the seed. Always pass the seed: without it, an empty array throws a `TypeError` and the first item becomes the starting total.\n\n`(sum, reading) => sum + reading` is an arrow function, TypeScript's lambda. `map`, `filter`, `reduce`, `sort` and Phaser's callbacks all take them.",
+      "pattern": "reduce\\("
+    },
+    {
+      "title": "Union types and narrowing",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Union types and narrowing\n`number | undefined` is a union type: the variable holds a number or `undefined`. It resembles a nullable `double?`, but unions can combine any types, such as `string | number`.\n\n`for (const reading of readings(input))` is `foreach`. Use `of` for values. `in` iterates property names, which is rarely what you want for an array.\n\nThe test `previous !== undefined && reading > previous` narrows the type: after it, the compiler knows `previous` is a `number`. Compare with `===` and `!==`. The loose `==` converts types and surprises people.",
+      "pattern": "let previous: number \\| undefined;"
+    },
+    {
+      "title": "Destructuring and spread",
+      "file": "web/src/days/day00/scene.ts",
+      "description": "### Destructuring and spread\n`const { content } = this;` is object destructuring: it reads the `content` property into a local variable of the same name. Arrays destructure by position, as in `for (const [color, label] of entries)`, which is close to C# deconstruction.\n\n`...values` in `Math.max(...values)` is the spread operator. It passes every array item as a separate argument. That is fine for hundreds of items and throws a `RangeError` for very large arrays, where a `reduce` is safe.",
+      "pattern": "const \\{ content \\} = this;"
+    },
+    {
+      "title": "Classes and parameter properties",
+      "file": "web/src/core/DayScene.ts",
+      "description": "### Classes and parameter properties\n`DayScene` is an abstract class that extends `Phaser.Scene`, one screen of the game with its own lifecycle. `abstract`, `extends`, `protected` and `readonly` work as in C#. Each day extends it and implements the one abstract method, `visualize(input)`.\n\nA modifier on a constructor parameter, like `readonly day: number`, declares the field and assigns it in one step, like a C# primary constructor. Day 0 passes its values up with `super(\"day00\", 0, \"Gauge Check\")`.\n\n`private` is checked by the compiler only. At run time the field is still reachable. A `#name` field is private for real.",
+      "pattern": "readonly day: number,"
+    },
+    {
+      "title": "Phaser game objects and tweens",
+      "file": "web/src/days/day00/scene.ts",
+      "description": "### Phaser game objects and tweens\nEverything on screen is a game object made through the scene's factories, such as `this.add.rectangle(...)` and `this.add.text(...)`. Methods chain, as in `.setOrigin(0.5, 1).setScale(1, 0)`. An origin of `(0.5, 1)` pins a rectangle at its bottom center, which is why the bars grow upward.\n\nA tween animates properties over time. This one grows every bar's `scaleY` from 0 to 1 over 500 ms, and `this.tweens.stagger(20)` delays each bar by 20 ms more than the one before. Phaser owns the game loop, so you describe the animation and the engine runs it. There is no `while` loop and no sleep.",
+      "pattern": "this\\.tweens\\.add\\("
+    },
+    {
+      "title": "Async and stale runs",
+      "file": "web/src/core/DayScene.ts",
+      "description": "### Async and stale runs\n`async` functions return a `Promise`, which is `Task<T>`, and `await` waits for it. Phaser calls `create()` when the scene starts and does not await it, so an exception that escapes would vanish. That is why the body has its own `try` and `catch`.\n\nWhile `await` waits for the input file, the user can press E or leave the scene. The `runId` counter and the `isStale` check drop results that arrive too late. Whenever you await inside a game, ask what changed while you waited.",
+      "pattern": "async create\\(\\): Promise<void> \\{"
+    },
+    {
+      "title": "Finding the day scenes",
+      "file": "web/src/main.ts",
+      "description": "### Finding the day scenes\n`import.meta.glob` is Vite's build-time file search. It loads every `src/days/*/scene.ts`, so a new day is a new folder and no registration list needs editing. Each file default-exports a class, and `new sceneModule.default()` creates the scene.\n\nPhaser starts only the first scene of its list, so `?day=N` moves that day to the front. While `npm run dev` runs, open [localhost:5173/?day=0](http://localhost:5173/?day=0). Press E to switch between the example and the real input, and M for the menu.",
+      "pattern": "import\\.meta\\.glob"
+    },
+    {
+      "title": "Tests with Vitest",
+      "file": "web/src/days/day00/solve.test.ts",
+      "description": "### Tests with Vitest\nVitest reads like Jest. `describe` groups tests, like a test class, `it` is one test and `expect(...).toBe(...)` is the assertion. Tests import the solver directly, so they run without Phaser or a browser.\n\n`toBe` compares with `Object.is`, which is right for numbers and strings. For arrays and objects use `toEqual`, which compares contents, because `toBe` fails for two arrays that look identical.\n\n>> ./aoc.ps1 test 0 --stack ts\n\n`readExample(0, 1)` reads `data/day00/example1.txt`, and `readInput(0)` reads the real input.",
+      "pattern": "describe\\("
+    },
+    {
+      "title": "Gotchas that give wrong answers",
+      "description": "### Gotchas that give wrong answers\nTwo behaviors cost people points in Advent of Code:\n\n* `sort()` without an argument sorts as text, so `[10, 9, 1].sort()` gives `[1, 10, 9]`. Pass a comparer: `sort((a, b) => a - b)`.\n* `Map` and `Set` compare object keys by reference, so `new Set([[1, 2]]).has([1, 2])` is `false`. Use a string key for coordinates, such as `x + \",\" + y`.\n\n`new Array(3).fill([])` repeats one array three times, like `[[]] * 3` in Python. Build separate rows with `Array.from({ length: 3 }, () => [])`."
+    },
+    {
+      "title": "Where to go next",
+      "description": "### Where to go next\nYou now know enough TypeScript and Phaser to read most day solutions: strict types, union types, arrow functions, classes, async code and Vitest.\n\nFrom here:\n\n* On a TypeScript day, the AoC Coach builds `Day N: <title> (learn TypeScript)` with only the features that puzzle needs.\n* [Primer: Go], [Primer: Rust] and [Primer: Python] cover the other stacks with the same day 0 puzzle.\n* [Day 0: Gauge Check (compare)] shows all four day 0 solutions side by side.\n* The [TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html) and the [Phaser documentation](https://docs.phaser.io/) are the standard references."
+    }
+  ]
+}

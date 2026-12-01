@@ -1,0 +1,69 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Primer: Rust",
+  "description": "First contact with Rust for a C# developer, told through the day 0 solution. Read it once before your first Rust day.",
+  "steps": [
+    {
+      "title": "Rust for a C# developer",
+      "description": "### Rust for a C# developer\nRust has no garbage collector. Instead, the compiler tracks who owns each value and when it can be freed, and it rejects programs that break the rules. The errors feel strict at first and are usually precise, so read them top to bottom.\n\nDay 0, a toy puzzle that tests this setup, is the example for this primer. Each step takes one idea from its Rust solution.\n\nRun it first:\n\n>> ./aoc.ps1 run 0 --stack rust\n\nThe first run compiles the project and later runs reuse the build. Saving a file formats it with `rustfmt`."
+    },
+    {
+      "title": "Cargo and crates",
+      "file": "rust/Cargo.toml",
+      "description": "### Cargo and crates\nCargo is `dotnet` and NuGet in one tool: it builds, runs, tests and fetches dependencies. `Cargo.toml` plays the role of the `.csproj`, and a crate is the compiled unit, like an assembly.\n\n`edition = \"2024\"` picks the language edition. Editions let Rust evolve without breaking older code, and each crate opts in.\n\nEvery file in `src/bin/` becomes its own program, so each day is `src/bin/dayNN.rs`. `src/lib.rs` is the library that every day shares, with the helpers that find and read the data folder.",
+      "pattern": "edition"
+    },
+    {
+      "title": "Importing with use",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Importing with use\n`use` brings a name into scope, close to a C# `using` that imports a single item. After `use aoc2026::run;` you can write `run(...)` directly.\n\n`aoc2026` is the library crate from `src/lib.rs`, so a binary imports from it like from any dependency. Paths are joined with `::`, not `.`, and the standard library is always reachable, for example `std::fmt::Display`.\n\nAn unused import produces a warning, not an error.",
+      "pattern": "use aoc2026::run;"
+    },
+    {
+      "title": "Borrowed text and growable lists",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Borrowed text and growable lists\n`&str` is a borrowed view of text, like a `ReadOnlySpan<char>`: the function reads the input without owning or copying it. `String` is the owned version. `Vec<i64>` is the growable list, close to `List<long>`.\n\nThis is your first taste of ownership. A function that takes `&str` only borrows, so the caller keeps the text and can use it again. A function that returns a `Vec` hands ownership to its caller.\n\nThere is no `return` here. The last expression, written without a semicolon, is the result. Add a semicolon and the compiler complains that the function returns `()`.",
+      "pattern": "fn readings\\(input: &str\\) -> Vec<i64> \\{"
+    },
+    {
+      "title": "Closures and parse",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Closures and parse\n`|line| ...` is a closure, Rust's lambda (`line => ...` in C#). `map` is `Select`, and it is lazy: nothing runs until something consumes the iterator.\n\n`parse()` names no type. Rust infers `i64` from the return type `Vec<i64>`, working backwards through `collect`. When inference needs help, write `parse::<i64>()`.\n\n`parse` returns a `Result`, not an exception. `expect(\"...\")` unwraps the success value or panics with your message. `trim()` matters because `parse` rejects surrounding spaces, where C#'s `int.Parse` accepts them. `lines()` already handles `\\r\\n`.",
+      "pattern": "line\\.trim\\(\\)\\.parse\\(\\)"
+    },
+    {
+      "title": "Iterators and collect",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Iterators and collect\nAn iterator chain describes work and does nothing until a consumer runs it. `collect()` is the consumer that builds a collection, like `ToList()`.\n\nWhat it builds depends on the type you ask for. Here the return type asks for a `Vec<i64>`. The same call can build a `HashSet`, a `String`, or a `Result<Vec<_>, _>` that stops at the first error.\n\n`lines()` yields slices of the original text and `map` parses each one, so the only allocation is the final `Vec`.",
+      "pattern": "\\.collect\\(\\)"
+    },
+    {
+      "title": "Integers and overflow",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Integers and overflow\nInteger types spell out their size: `i32`, `i64`, unsigned `u64`, and `usize` for lengths and indexes. There is no implicit conversion between them. You convert with `as`, `into` or `try_into`.\n\n`readings(input).iter().sum()` adds the values, and `sum` takes its type from the return type `i64`.\n\nOverflow is the Advent of Code trap. A debug build panics when a value overflows, while a release build wraps around silently, like C#'s default `unchecked` arithmetic. The toolkit runs `--release` and tests in debug, so a panic in one and a wrong answer in the other is the hint. Use `i128` or `checked_add` when sums get large.",
+      "pattern": "fn part1\\(input: &str\\) -> i64 \\{"
+    },
+    {
+      "title": "Windows and counting",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Windows and counting\n`windows(2)` yields every overlapping pair of neighbors as a slice, exactly the shape part 2 needs. In C# you would write `values.Zip(values.Skip(1))`.\n\n`filter` is `Where`, and `count` returns a `usize`, which is the return type of `part2`. The closure `|pair| pair[1] > pair[0]` indexes a slice, and an index outside the slice panics instead of reading stray memory.\n\nAn input with fewer than two readings yields no windows, so the count is 0.",
+      "pattern": "\\.windows\\(2\\)"
+    },
+    {
+      "title": "Generics and traits",
+      "file": "rust/src/lib.rs",
+      "description": "### Generics and traits\n`run` is generic over the answer type. `<T: Display>` reads \"any `T` that can be printed with `{}`\". A trait is Rust's interface, and `Display` is the one behind `ToString`. That is how `part1` (an `i64`) and `part2` (a `usize`) share one helper.\n\n`solve: impl Fn(&str) -> T` accepts any callable that takes a `&str` and returns a `T`, either a named function like `part1` or a closure. It is close to `Func<string, T>`. In `main`, `run(0, 1, part1)` passes the function name with no call parentheses.\n\nThe `println!` line prints the contract all four stacks share.",
+      "pattern": "pub fn run<T: Display>"
+    },
+    {
+      "title": "Tests live in the same file",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Tests live in the same file\n`#[cfg(test)]` compiles the next item only for `cargo test`. Inside `mod tests`, `use super::*;` pulls in everything from the parent module, private functions included, so unit tests reach private code without a separate project.\n\n`#[test]` marks a test, like `[Fact]`. `assert_eq!(left, right)` is a macro, which the `!` tells you, and it prints both values when they differ.\n\n`example(0, 1)` returns an owned `String`, and `&` lends it to `part1`, which wants a `&str`.\n\n>> ./aoc.ps1 test 0 --stack rust",
+      "pattern": "#\\[cfg\\(test\\)\\]"
+    },
+    {
+      "title": "Where to go next",
+      "description": "### Where to go next\nYou now know enough Rust to read most puzzle code: borrowed text, iterator chains, closures, `Result`, generics and tests.\n\nFrom here:\n\n* On a Rust day, the AoC Coach builds `Day N: <title> (learn Rust)` with only the features that puzzle needs. Ownership and borrowing get more room when a puzzle first needs them.\n* [Primer: Go], [Primer: Python] and [Primer: TypeScript and Phaser] cover the other stacks with the same day 0 puzzle.\n* [Day 0: Gauge Check (compare)] shows all four day 0 solutions side by side.\n* [The Rust Book](https://doc.rust-lang.org/book/) is the standard long-form guide."
+    }
+  ]
+}

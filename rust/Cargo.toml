@@ -1,0 +1,11 @@
+[package]
+name = "aoc2026"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+# Tiny programs build fast without incremental compilation, and it avoids file-lock notes on Windows.
+[profile.dev]
+incremental = false

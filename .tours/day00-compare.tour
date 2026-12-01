@@ -1,0 +1,111 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Day 0: Gauge Check (compare)",
+  "description": "The same day 0 puzzle in Go, Rust, Python and TypeScript, compared on parsing, summing, neighbors and bad input. Copilot wrote all four solutions.",
+  "steps": [
+    {
+      "title": "Four stacks, one puzzle",
+      "description": "### Four stacks, one puzzle\nDay 0 is the toy puzzle that tests this lab. Part 1 adds up the gauge readings, and part 2 counts how many readings are larger than the one before. Copilot wrote all four solutions, so no stack is yours yet.\n\n>> ./aoc.ps1 check 0\n\n| Stack  | Part 1 | Part 2 | Code lines |\n|--------|--------|--------|------------|\n| Go     | 7023   | 27     | 38         |\n| Rust   | 7023   | 27     | 20         |\n| Python | 7023   | 27     | 11         |\n| TS     | 7023   | 27     | 17         |\n\nLine counts are rough and leave out tests. Each solve takes about a millisecond or less, too short to compare.\n\nFour things differ most: [Parsing][#2], [Part 1, the sum][#6], [Part 2, neighbors][#10] and [Bad input][#14]."
+    },
+    {
+      "title": "Parsing: Go",
+      "file": "go/day00/solution.go",
+      "description": "### Parsing: Go\nFour ways to turn text into numbers. They differ most in what happens when a conversion fails.\n\nGo splits with `strings.Fields`, which cuts on any whitespace and skips blank lines. `strconv.Atoi` returns the number and an `error`, and the next line checks it. The numbers are collected with `append` onto a nil slice.\n\n[Rust][#3], [Python][#4], [TypeScript][#5]",
+      "pattern": "func readings\\(input string\\) \\[\\]int \\{"
+    },
+    {
+      "title": "Parsing: Rust",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Parsing: Rust\n`lines()` cuts on line breaks, and `trim()` removes stray spaces. `parse()` names no target type: the compiler infers `i64` from the return type `Vec<i64>` in the signature. It returns a `Result`, and `expect` unwraps it or panics with your message.\n\n`collect()` gathers the lazy iterator into the `Vec`. Nothing runs until `collect` pulls the values through.\n\n[Go][#2], [Python][#4], [TypeScript][#5]",
+      "pattern": "fn readings\\(input: &str\\) -> Vec<i64> \\{"
+    },
+    {
+      "title": "Parsing: Python",
+      "file": "python/day00/solution.py",
+      "description": "### Parsing: Python\n`text.split()` with no argument cuts on any run of whitespace, so line breaks, blank lines and the trailing newline all vanish. `int(token)` converts one token and raises `ValueError` when it cannot.\n\nThe list comprehension is `Select` plus `ToList` in one expression. The `list[int]` in the signature documents the result and is not checked at run time.\n\n[Go][#2], [Rust][#3], [TypeScript][#5]",
+      "pattern": "def readings\\(text: str\\) -> list\\[int\\]:"
+    },
+    {
+      "title": "Parsing: TypeScript",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Parsing: TypeScript\n`split(\"\\n\")` cuts only on the line feed, so `trim()` comes first and drops the trailing newline. A Windows `\\r` stays on each line, and `Number` ignores it. `map(Number)` is `Select` with `Number` as the converter.\n\n`Number` never throws. It returns `NaN` for bad text, and `Number(\"\")` is `0`, so a blank line inside the file becomes a `0` reading.\n\n[Go][#2], [Rust][#3], [Python][#4]",
+      "pattern": "export function readings\\("
+    },
+    {
+      "title": "Part 1, the sum: Go",
+      "file": "go/day00/solution.go",
+      "description": "### Part 1, the sum: Go\nSumming is a loop in Go, an iterator method in Rust, a built-in in Python and a fold in TypeScript. The number type decides what happens when the total gets big.\n\nGo has no sum for a slice, so you write the loop and the `sum` variable. `int` is the platform's word size, 64 bits here, and it wraps without a sound: 9223372036854775807 plus 1 is -9223372036854775808.\n\n[Rust][#7], [Python][#8], [TypeScript][#9]",
+      "pattern": "for _, n := range readings\\(input\\) \\{"
+    },
+    {
+      "title": "Part 1, the sum: Rust",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Part 1, the sum: Rust\n`.iter().sum()` adds the values, and `sum` takes its type from the return type `i64`. There is no loop and no accumulator to declare.\n\nOverflow depends on the build. A debug build panics with `attempt to add with overflow`, and a release build wraps like Go. The toolkit runs in release and tests in debug, so one input can panic in the tests and print a wrong number in the run.\n\n[Go][#6], [Python][#8], [TypeScript][#9]",
+      "pattern": "readings\\(input\\)\\.iter\\(\\)\\.sum\\(\\)"
+    },
+    {
+      "title": "Part 1, the sum: Python",
+      "file": "python/day00/solution.py",
+      "description": "### Part 1, the sum: Python\n`sum` is a built-in, like `Enumerable.Sum()`. Python's `int` has no fixed size, so the same overflow input gives 9223372036854775808, which is exact.\n\nThe price is memory and speed per number, which does not matter for 40 readings. Python is the one stack here where integer overflow cannot happen.\n\n[Go][#6], [Rust][#7], [TypeScript][#9]",
+      "pattern": "return sum\\(readings\\(text\\)\\)"
+    },
+    {
+      "title": "Part 1, the sum: TypeScript",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Part 1, the sum: TypeScript\n`reduce` folds the array into one value, like `Aggregate`, and the `0` is the seed. `number` is a 64-bit float, so whole numbers are exact only up to 9007199254740991. The overflow input prints 9223372036854776000, which is rounded, and nothing reports it.\n\nUse `bigint` when an answer can pass that limit. It is a separate type, written `123n`, and it does not mix with `number` in one expression.\n\n[Go][#6], [Rust][#7], [Python][#8]",
+      "pattern": "reduce\\("
+    },
+    {
+      "title": "Part 2, neighbors: Go",
+      "file": "go/day00/solution.go",
+      "description": "### Part 2, neighbors: Go\nThe first reading has no predecessor. Each stack handles that in a different place: Go in the loop bounds, Rust and Python in a helper, TypeScript in the type.\n\nGo starts the index at 1 and compares each value with the one before it. You own the bounds: a wrong start or end panics at run time with `index out of range`. An empty slice is safe, because the loop body never runs.\n\n[Rust][#11], [Python][#12], [TypeScript][#13]",
+      "pattern": "for i := 1; i < len\\(values\\); i\\+\\+ \\{"
+    },
+    {
+      "title": "Part 2, neighbors: Rust",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Part 2, neighbors: Rust\n`windows(2)` yields every overlapping pair of neighbors as a slice, so a short pair cannot occur and there is no index to get wrong. `filter` keeps the rises, and `count` returns how many.\n\n`count()` returns a `usize`, which is why `part2` returns `usize` while `part1` returns `i64`. The runner accepts any type that can be printed.\n\n[Go][#10], [Python][#12], [TypeScript][#13]",
+      "pattern": "\\.windows\\(2\\)"
+    },
+    {
+      "title": "Part 2, neighbors: Python",
+      "file": "python/day00/solution.py",
+      "description": "### Part 2, neighbors: Python\n`pairwise` from `itertools` yields each neighboring pair, and the loop unpacks it into `before` and `after`. The generator expression produces a `1` for every rise, and `sum` adds them: `sum(1 for ...)` is the usual way to count in Python.\n\n`pairwise` needs Python 3.10 or newer. It produces the pairs one at a time and never builds a list of them.\n\n[Go][#10], [Rust][#11], [TypeScript][#13]",
+      "pattern": "for before, after in pairwise"
+    },
+    {
+      "title": "Part 2, neighbors: TypeScript",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Part 2, neighbors: TypeScript\nThere is no built-in pairwise helper, so this version keeps the previous reading in a variable. Its type, `number | undefined`, covers the first reading: the compiler requires the `previous !== undefined` check before you compare.\n\nThe shape is close to Go's loop, with a variable where Go has an index. TypeScript arrays also offer `filter` and `reduce`, so this shape is the author's choice.\n\n[Go][#10], [Rust][#11], [Python][#12]",
+      "pattern": "let previous: number \\| undefined;"
+    },
+    {
+      "title": "Bad input: Go",
+      "file": "go/day00/solution.go",
+      "description": "### Bad input: Go\nA line that is not a number ends the run in Go, Rust and Python, and passes quietly in TypeScript.\n\nGo reports failure as a value. `Atoi` returns an `error`, and `if err != nil` checks it. Here the code calls `panic(err)` and stops with `strconv.Atoi: parsing \"abc\": invalid syntax`. A library would return the error to its caller instead. The panic is the author's shortcut, not a Go rule.\n\n[Rust][#15], [Python][#16], [TypeScript][#17]",
+      "pattern": "panic\\(err\\)"
+    },
+    {
+      "title": "Bad input: Rust",
+      "file": "rust/src/bin/day00.rs",
+      "description": "### Bad input: Rust\n`parse` returns a `Result`, and Rust does not let you use the number before you handle the `Err` case. `expect` is the shortcut: it unwraps the `Ok` or panics with your message and the cause, `every line is a whole number: ParseIntError { kind: InvalidDigit }`.\n\nA blank line in the middle of the file also panics here, with `kind: Empty`. Go and Python skip blank lines.\n\n[Go][#14], [Python][#16], [TypeScript][#17]",
+      "pattern": "every line is a whole number"
+    },
+    {
+      "title": "Bad input: Python",
+      "file": "python/day00/solution.py",
+      "description": "### Bad input: Python\n`int(\"abc\")` raises `ValueError`, and neither the signature nor the code says so. The exception travels up the call stack until something catches it. Here nothing does, so the run ends with a traceback and `ValueError: invalid literal for int() with base 10: 'abc'`.\n\nThis is the model you know from C#. Unlike Go and Rust, no `error` or `Result` appears in the code.\n\n[Go][#14], [Rust][#15], [TypeScript][#17]",
+      "pattern": "int\\(token\\) for token in text\\.split\\(\\)"
+    },
+    {
+      "title": "Bad input: TypeScript",
+      "file": "web/src/days/day00/solve.ts",
+      "description": "### Bad input: TypeScript\n`Number(\"abc\")` is `NaN`, a number that is not a number. Nothing is thrown, so part 1 prints `NaN` and part 2 prints `0`, because every comparison with `NaN` is false.\n\nA blank line is quieter still: it becomes the reading `0`. For the readings 7, a blank line and 5, Go and Python count 0 rises, and TypeScript counts 1, because 0 to 5 is a rise.\n\n[Go][#14], [Rust][#15], [Python][#16]",
+      "pattern": "map\\(Number\\)"
+    },
+    {
+      "title": "Takeaways",
+      "description": "### Takeaways\n* Bad input differs most. Go returns an `error`, Rust returns a `Result`, Python raises an exception, and TypeScript hands you `NaN` or `0` without a sound. Decide what a bad line should do before you trust a total.\n* Only Python never overflows. Go wraps, Rust wraps in release and panics in debug, and TypeScript rounds above 9007199254740991.\n* Rust and Python describe the traversal as a pipeline. Go and TypeScript use a loop with an index or a variable. The answers are identical.\n\nTry next: change part 2 so a reading counts when it is larger than the one three readings earlier. Do it in the stack you know least, then in one you know better, and notice which parts of the code had to change.\n\nThe primers explain the language features behind each snippet: [Primer: Go], [Primer: Rust], [Primer: Python] and [Primer: TypeScript and Phaser]."
+    }
+  ]
+}

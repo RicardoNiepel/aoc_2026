@@ -1,0 +1,61 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Primer: Python",
+  "description": "First contact with Python for a C# developer, told through the day 0 solution. Read it once before your first Python day.",
+  "steps": [
+    {
+      "title": "Python for a C# developer",
+      "description": "### Python for a C# developer\nPython is dynamically typed, indentation forms blocks, and there are no braces or semicolons. Short scripts are the norm, so most puzzle solutions fit in a handful of lines.\n\nDay 0, a toy puzzle that tests this setup, is the example for this primer. Each step takes one idea from its Python solution.\n\nRun it first:\n\n>> ./aoc.ps1 run 0 --stack python\n\nThe toolkit runs the project's own virtual environment, so you never activate anything by hand."
+    },
+    {
+      "title": "Virtual environment and project layout",
+      "file": "python/pyproject.toml",
+      "description": "### Virtual environment and project layout\nA virtual environment is a private copy of the interpreter plus its packages, kept per project, so installs never touch your system Python. `./aoc.ps1 setup --stack python` builds `python/.venv` from `requirements-dev.txt`, and the toolkit uses that interpreter for you.\n\n`pyproject.toml` configures the tools. `pythonpath = [\".\"]` lets tests import `day00.solution` and `aoc2026` from the `python/` folder without installing anything.\n\nA day is a folder `dayNN/` with `solution.py` and `test_solution.py`. You run it as a module, `python -m day00.solution`, where the dots stand for folders.",
+      "pattern": "pythonpath"
+    },
+    {
+      "title": "Imports",
+      "file": "python/day00/solution.py",
+      "description": "### Imports\n`from itertools import pairwise` pulls one name out of a standard library module, so you call `pairwise(...)` without a prefix. It is like `using static` limited to a single member. `from aoc2026 import run` does the same for this project's helper package in `python/aoc2026/`.\n\n`pairwise` yields each item together with its successor. The standard library holds many such tools, so browse `itertools`, `collections` and `functools` before you write a helper of your own.",
+      "pattern": "from itertools import pairwise"
+    },
+    {
+      "title": "Type hints are not enforced",
+      "file": "python/day00/solution.py",
+      "description": "### Type hints are not enforced\n`text: str` and `-> list[int]` are type hints. They document the code and drive editor completion and checkers such as Pylance, but Python ignores them at run time. Pass a number as `text` and the failure arrives later, when `text.split()` is called.\n\n`def` defines a function, and the indented lines under it are its body. Indentation is syntax: use four spaces. Names are `snake_case`, and there are no `public` or `private` keywords. A leading underscore, as in `_day_dir` in the helper package, only signals \"internal\".",
+      "pattern": "def readings\\(text: str\\) -> list\\[int\\]:"
+    },
+    {
+      "title": "List comprehensions",
+      "file": "python/day00/solution.py",
+      "description": "### List comprehensions\nA list comprehension builds a list in one expression: `[expression for item in source]`. This one is a `Select(int.Parse)` over the split tokens followed by `ToList()` in C# terms.\n\n`text.split()` with no argument splits on any run of whitespace and drops empty pieces. Trailing newlines and `\\r\\n` endings need no handling, where `split(\"\\n\")` would leave an empty string at the end.\n\n`int(token)` raises `ValueError` on bad input and accepts surrounding white space, which Go and Rust reject. Python integers have no fixed size and never overflow.",
+      "pattern": "return \\[int\\(token\\) for token in text\\.split\\(\\)\\]"
+    },
+    {
+      "title": "Generator expressions and unpacking",
+      "file": "python/day00/solution.py",
+      "description": "### Generator expressions and unpacking\n`sum(1 for ... if ...)` is a generator expression: a lazy comprehension without the brackets. The `if` keeps only the pairs that rise, each one contributes a `1`, and `sum` adds them up, which is `Count(...)` in C#. `sum` is a built-in, so there is nothing to import.\n\n`for before, after in ...` unpacks each pair into two names. `pairwise` yields tuples, and unpacking also works in plain assignments: `a, b = b, a` swaps two variables.\n\nNothing is computed until `sum` asks for items, so even a huge input never builds an intermediate list.",
+      "pattern": "for before, after in pairwise"
+    },
+    {
+      "title": "The main guard",
+      "file": "python/day00/solution.py",
+      "description": "### The main guard\nEvery Python file is a module. Run directly, a module has `__name__` set to `\"__main__\"`. When another file imports it, `__name__` is the module name instead. The guard keeps the `run` calls from executing when a test imports `part1`.\n\nPython declares no entry point like C#'s `Main`. A script runs from top to bottom, and the guard marks the part that should only run on its own.\n\n`run(0, 1, part1)` passes the function itself, like a `Func<string, int>`. `run` lives in `python/aoc2026/runner.py` and prints the one-line contract all four stacks share.",
+      "pattern": "if __name__"
+    },
+    {
+      "title": "pytest",
+      "file": "python/day00/test_solution.py",
+      "description": "### pytest\npytest collects files named `test_*.py` and runs every function whose name starts with `test_`. A test is a plain function with a plain `assert`: no attributes and no `Assert.Equal`. When the assertion fails, pytest rewrites it to show both sides.\n\n`example(0)` reads `data/day00/example1.txt`, and `puzzle_input(0)` reads the real input. Run the tests with:\n\n>> ./aoc.ps1 test 0 --stack python\n\nA test file imports the solution as `day00.solution`, which works because `pyproject.toml` puts `python/` on the import path.",
+      "pattern": "def test_part1_example\\(\\):"
+    },
+    {
+      "title": "Three surprises for a C# developer",
+      "description": "### Three surprises for a C# developer\nThree traps catch C# developers in Advent of Code:\n\n* `//` rounds toward negative infinity and `%` takes the sign of the divisor. `-7 // 2` is `-4` and `-7 % 3` is `2`, where C# gives `-3` and `-1`.\n* `[[0] * 3] * 2` repeats one row twice, so changing a cell in one row changes both. Build grids with a comprehension: `[[0] * 3 for _ in range(2)]`.\n* A default argument such as `def f(items=[])` is created once and shared by every call. Default to `None` and create the list inside."
+    },
+    {
+      "title": "Where to go next",
+      "description": "### Where to go next\nYou now know enough Python to read most puzzle code: comprehensions, generator expressions, unpacking, the `__main__` guard and pytest.\n\nFrom here:\n\n* On a Python day, the AoC Coach builds `Day N: <title> (learn Python)` with only the features that puzzle needs.\n* [Primer: Go], [Primer: Rust] and [Primer: TypeScript and Phaser] cover the other stacks with the same day 0 puzzle.\n* [Day 0: Gauge Check (compare)] shows all four day 0 solutions side by side.\n* [The Python Tutorial](https://docs.python.org/3/tutorial/) is the standard long-form guide."
+    }
+  ]
+}

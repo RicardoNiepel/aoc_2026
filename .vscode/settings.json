@@ -1,0 +1,25 @@
+{
+  "files.eol": "\n",
+  "codetourPlus.recordMode": "pattern",
+  "rust-analyzer.linkedProjects": ["rust/Cargo.toml"],
+  "python.defaultInterpreterPath": "${workspaceFolder}/python/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["python"],
+  "python.analysis.extraPaths": ["python"],
+  "[go]": {
+    "editor.formatOnSave": true
+  },
+  "[rust]": {
+    "editor.formatOnSave": true
+  },
+  "search.exclude": {
+    "**/target": true,
+    "**/.venv": true,
+    "**/dist": true
+  },
+  "files.watcherExclude": {
+    "**/target/**": true,
+    "**/.venv/**": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Welcome to the Advent of Code Lab",
+  "description": "How this lab works: your AI language coach, the shared contract of the four stacks, the data folder and the toolkit.",
+  "isPrimary": true,
+  "steps": [
+    {
+      "title": "Welcome to the lab",
+      "description": "### Welcome to the lab\nYou solve Advent of Code 2026 yourself, one puzzle at a time, in four stacks: Go, Rust, Python and TypeScript with Phaser. Copilot is your language coach. It explains the features a puzzle needs, with C# as the reference point, and it hints when you are stuck. It does not solve your stack for you.\n\nEach day you pick one stack and solve the puzzle there. After Advent of Code accepts your answers, Copilot ports the solution to the other three stacks and explains every difference in a tour like this one.\n\nThis tour has seven more steps and covers the setup."
+    },
+    {
+      "title": "Your coach",
+      "file": ".github/agents/aoc-coach.agent.md",
+      "description": "### Your coach\nThe coach is a custom Copilot agent. Open Copilot Chat, choose AoC Coach in the agent picker and name the day and the stack, for example `Day 3, I will do Go`.\n\nIt works in five phases. Orient settles the day and the stack. Brief creates your skeleton and a learn tour. Coach answers questions and gives hints. Port writes the other three stacks after Advent of Code accepted your answers. Compare writes the comparison tour.\n\nSay `Day 3 is done, port it` when you are ready for the last two phases.",
+      "pattern": "# AoC Coach"
+    },
+    {
+      "title": "The one rule",
+      "file": ".github/agents/aoc-coach.agent.md",
+      "description": "### The one rule\nAdvent of Code asks participants not to use AI to solve puzzles, and the purpose of this lab is to learn languages. The coach teaches the tools and leaves the thinking to you.\n\nA question about the language gets a direct answer. A question about how to solve the puzzle gets a hint ladder, which starts with a question and a small example unrelated to the puzzle. The coach never edits the logic in your stack, and it never submits an answer for you.",
+      "pattern": "The learner solves the puzzle"
+    },
+    {
+      "title": "One contract, four stacks",
+      "file": "go/internal/aoc/aoc.go",
+      "description": "### One contract, four stacks\nAll four stacks follow the same contract, so their answers can be compared. A part is a function that takes the input text and returns the answer. A small runner reads `data/dayNN/input.txt`, calls the function and prints one line, such as `part1: 7023 (0.01 ms)`. An optional first argument replaces the input path.\n\nThis is the Go runner. The other stacks have an equivalent. Your solution lives in `go/dayNN/solution.go`, `rust/src/bin/dayNN.rs`, `python/dayNN/solution.py` or `web/src/days/dayNN/solve.ts`.",
+      "pattern": "func Run\\[T any\\]"
+    },
+    {
+      "title": "The data folder",
+      "file": "data/day00/answers.json",
+      "description": "### The data folder\nEach day has a folder under `data/` with `puzzle.md`, `meta.json`, `input.txt`, the `exampleN.txt` files and this `answers.json`. The toolkit's `fetch` command fills the folder, and `accept` records the answers Advent of Code accepted.\n\nThe values are strings, because some answers are text. The `check` command runs every stack and compares what they print with this file.",
+      "pattern": "part1"
+    },
+    {
+      "title": "The toolkit",
+      "file": "aoc.ps1",
+      "description": "### The toolkit\n`aoc.ps1` is the single entry point to the toolkit, a Node program in `.github/skills/aoc-toolkit`. It runs, tests and compares every stack, so you do not have to remember four sets of commands.\n\n>> ./aoc.ps1 status\n\n>> ./aoc.ps1 doctor\n\n`status` lists the days and stacks. `doctor` checks the tools, the Python environment and your Advent of Code settings. `run`, `test` and `check` do the daily work, and `./aoc.ps1 --help` lists everything.",
+      "pattern": "Forwards every argument"
+    },
+    {
+      "title": "Your data stays yours",
+      "file": ".gitignore",
+      "description": "### Your data stays yours\nPuzzle text and inputs belong to Advent of Code, and its author asks people not to redistribute them. Git ignores everything under `data/` except `day00`, the lab's own toy puzzle. The tours paraphrase puzzles and use invented examples.\n\nYour session cookie is a password. It goes into `.env`, which Git ignores too. Copilot never opens that file and never asks you to paste the cookie into chat.",
+      "pattern": "own toy puzzle is tracked"
+    },
+    {
+      "title": "Try day 0",
+      "description": "### Try day 0\nDay 0 is a toy puzzle that exists in all four stacks. Run it once to see the contract in action:\n\n>> ./aoc.ps1 check 0\n\nFor the Phaser version, run `npm run dev` in the `web` folder and open [localhost:5173/?day=0](http://localhost:5173/?day=0).\n\nThen read the primer of the stack you want to start with: [Primer: Go], [Primer: Rust], [Primer: Python] or [Primer: TypeScript and Phaser]. When you have read them, [Day 0: Gauge Check (compare)] shows what a comparison tour looks like."
+    }
+  ]
+}

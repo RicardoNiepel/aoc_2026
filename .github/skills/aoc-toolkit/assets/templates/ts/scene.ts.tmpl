@@ -1,0 +1,13 @@
+import { DayScene } from "../../core/DayScene";
+import { part1 } from "./solve";
+
+export default class Day{{NN}}Scene extends DayScene {
+  constructor() {
+    super("day{{NN}}", {{N}}, "{{TITLE}}");
+  }
+
+  protected visualize(input: string): void {
+    // TODO: draw the puzzle inside this.content, for example with this.add.rectangle(...)
+    this.addAnswer("Part 1", part1(input));
+  }
+}

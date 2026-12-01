@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "tylercoffman.codetour-plus",
+    "golang.go",
+    "rust-lang.rust-analyzer",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "charliermarsh.ruff",
+    "vitest.explorer"
+  ],
+  "unwantedRecommendations": [
+    "vsls-contrib.codetour"
+  ]
+}

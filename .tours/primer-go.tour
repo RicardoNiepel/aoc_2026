@@ -1,0 +1,75 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Primer: Go",
+  "description": "First contact with Go for a C# developer, told through the day 0 solution. Read it once before your first Go day.",
+  "steps": [
+    {
+      "title": "Go for a C# developer",
+      "description": "### Go for a C# developer\nGo is small on purpose: no classes, no exceptions, no inheritance and one loop keyword. Most code is plain functions and data, which keeps puzzle solutions short.\n\nDay 0, a toy puzzle that tests this setup, is the example for this primer. Each step takes one idea from its Go solution and links to the real lines.\n\nRun it first:\n\n>> ./aoc.ps1 run 0 --stack go\n\nThe Go extension runs `gofmt` when you save, so formatting is never something you decide."
+    },
+    {
+      "title": "Modules and packages",
+      "file": "go/go.mod",
+      "description": "### Modules and packages\nA module is the unit you version and import from, close to one `.csproj`. `go.mod` names it `aoc2026` and sets the Go version.\n\nEvery folder inside a module is a package, which plays the role of a namespace. Files in `go/day00/` start with `package main`, and `main` is the special name that builds a program instead of a library. That is why this folder has a `main()` function.\n\nCode under an `internal` folder can only be imported from inside the module, like the C# `internal` modifier but enforced by the folder name.",
+      "pattern": "module aoc2026"
+    },
+    {
+      "title": "Imports",
+      "file": "go/day00/solution.go",
+      "description": "### Imports\nImports are quoted paths in a parenthesized block. By convention the standard library comes first, then a blank line, then your own packages. `gofmt` keeps each group sorted.\n\nYou reach every name through its package: `strings.Fields`, `aoc.Run`.\n\nThe compiler is strict about leftovers. An unused import is an error, not a warning (`\"os\" imported and not used`). An unused local variable fails the same way (`declared and not used`). Expect this the first time you comment out half a function while debugging.",
+      "pattern": "import \\("
+    },
+    {
+      "title": "Functions and visibility",
+      "file": "go/day00/solution.go",
+      "description": "### Functions and visibility\nTypes come after names: `input string` is a parameter and `[]int` is the return type, a slice of ints. Read the line as \"readings takes a string and returns ints\".\n\nVisibility is spelled by case. A name that starts with a capital letter, like `Run`, is exported from its package. A lowercase name, like `readings`, stays private to it. There is no `public` or `private` keyword.\n\nA function can also return several values. You will see that with errors shortly.",
+      "pattern": "func readings\\(input string\\) \\[\\]int \\{"
+    },
+    {
+      "title": "Slices",
+      "file": "go/day00/solution.go",
+      "description": "### Slices\nA slice is Go's growable list, close to `List<int>`. `var values []int` starts as `nil`, and a nil slice already works: `len` is 0 and you can append to it. No constructor is needed.\n\n`append` returns the new slice and you must keep it, as `values = append(values, n)` does. A bare `append(values, n)` does not compile.\n\nA slice is a window onto an array. Copying the variable copies the window, not the elements, so two slices can change the same data. `slices.Clone` makes an independent copy, but a shallow one: a slice of slices still shares its inner rows.",
+      "pattern": "var values \\[\\]int"
+    },
+    {
+      "title": "One loop keyword",
+      "file": "go/day00/solution.go",
+      "description": "### One loop keyword\n`for` is the only loop keyword. With `range` it works like `foreach`, producing an index and a value on each pass. The `_` discards the index, because Go rejects variables you never use.\n\n`strings.Fields` splits on any run of whitespace and drops empty pieces. A trailing newline, blank lines and Windows `\\r\\n` endings all disappear, which is why this solution needs no trimming. A plain split on `\"\\n\"` would leave an empty string at the end.\n\nOther shapes: `for i := 0; i < n; i++ {}` is the C-style loop, `for cond {}` is a while loop and `for {}` runs until you `break`.",
+      "pattern": "for _, field := range strings\\.Fields\\(input\\) \\{"
+    },
+    {
+      "title": "Errors are values",
+      "file": "go/day00/solution.go",
+      "description": "### Errors are values\nGo has no exceptions for ordinary failures. A function that can fail returns its result plus an `error`, and you check `err != nil` on the next line. `strconv.Atoi` covers what `int.Parse` and `int.TryParse` do in C#.\n\n`:=` declares a variable and infers its type, like `var` in C#. It only works inside functions.\n\n`Atoi` is strict. `\" 5\"` and `\"5\\r\"` both fail, where C#'s `int.Parse` accepts surrounding white space. Here `strings.Fields` already removed it. When you split by other means, call `strings.TrimSpace` first.",
+      "pattern": "n, err := strconv\\.Atoi\\(field\\)"
+    },
+    {
+      "title": "Panic on bad input",
+      "file": "go/day00/solution.go",
+      "description": "### Panic on bad input\n`panic` stops the program and prints a stack trace, like an unhandled exception. Production Go returns errors upward instead.\n\nPuzzle input is trusted, so a crash that names the bad value is the fastest feedback. The rule for this repo: panic on malformed input and return plain values for answers.\n\nGo has `recover` for catching a panic. You will not need it for Advent of Code.",
+      "pattern": "panic\\(err\\)"
+    },
+    {
+      "title": "Index loops",
+      "file": "go/day00/solution.go",
+      "description": "### Index loops\nThe three-part `for` is the C-style loop you know. Starting at 1 lets the body compare `values[i]` with `values[i-1]` without a special case for the first item.\n\nIndexing is bounds checked. An index outside the slice panics at run time, and Go never reads stray memory. `len` is a built-in function, not a property.\n\n`rises++` is a statement, not an expression, so `x = rises++` does not compile.",
+      "pattern": "for i := 1; i < len\\(values\\); i\\+\\+ \\{"
+    },
+    {
+      "title": "Functions are values",
+      "file": "go/day00/solution.go",
+      "description": "### Functions are values\n`part1` is passed without parentheses, so you hand over the function itself, like a `Func<string, int>` delegate. `Run` reads the input file, times the call and prints one line: `part1: <answer> (<ms> ms)`.\n\n`Run` is generic: `Run[T any](day, part int, solve func(string) T)`. The compiler infers `T` from `part1`, so you never write `Run[int]`, and a part that returns a string works with the same helper.\n\nThat printed line is the contract all four stacks share. The toolkit reads it to compare stacks and to record answers.",
+      "pattern": "aoc\\.Run\\(0, 1, part1\\)"
+    },
+    {
+      "title": "Tests live next to the code",
+      "file": "go/day00/solution_test.go",
+      "description": "### Tests live next to the code\nA file ending in `_test.go` is compiled only by `go test`. A function named `TestXxx(t *testing.T)` is a test. There is no attribute and no framework to install.\n\nThere are no assert methods either. Write an `if` and report with `t.Errorf`, which records the failure and keeps going. `t.Fatalf` stops the test at once, for cases where later lines would crash anyway.\n\n`aoc.Example(t, 0, 1)` reads `data/day00/example1.txt`. Run the tests with:\n\n>> ./aoc.ps1 test 0 --stack go\n\nThe toolkit adds `-count=1`, because Go caches passing results and does not notice edits to data files outside the module.",
+      "pattern": "func TestPart1Example\\(t \\*testing\\.T\\) \\{"
+    },
+    {
+      "title": "Where to go next",
+      "description": "### Where to go next\nYou now know enough Go to read most input-handling code: slices, `for` and `range`, errors as values, small functions and tests.\n\nFrom here:\n\n* On a Go day, the AoC Coach builds `Day N: <title> (learn Go)` with only the features that puzzle needs.\n* [Primer: Rust], [Primer: Python] and [Primer: TypeScript and Phaser] cover the other stacks with the same day 0 puzzle.\n* [Day 0: Gauge Check (compare)] shows all four day 0 solutions side by side.\n* [A Tour of Go](https://go.dev/tour/) and [Go by Example](https://gobyexample.com/) are the standard references."
+    }
+  ]
+}
